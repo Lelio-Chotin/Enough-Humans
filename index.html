@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/x-icon" href="./sprites/LogoEnough.ico">
+    <title>Enough Humans™</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="homeView" class="container">
+    <div class="top">
+        <div class="left">
+            <div class="text">
+                <h1>Enough Humans<span>™</span></h1>
+                <p>À un moment, le nombre fait la différence, non?</p>
+            </div>
+        </div>
+        <div class="simu"></div>
+    </div>
+    <div class="bottom">
+        <div class="carousel-container">
+            <nav class="carousel">
+                <a href="?combat=multiplayer" class="simulation multiplayer-card">
+                    <span class="mobile-lock">PC ONLY</span>
+                    <div class="card-img" style="background-image: url('./sprites/simulations/multi.svg'); background-size: contain; background-repeat: no-repeat; background-position: center;"></div>
+                    <span>Duel en Ligne</span>
+                </a>
+                <a href="?combat=sandbox" class="simulation sandbox-card">
+                    <span class="mobile-lock">PC ONLY</span>
+                    <div class="card-img"></div>
+                    <span>Bac à Sable</span>
+                </a>
+                <a href="?combat=1" class="simulation">
+                    <div class="card-img"></div>
+                    <span>Le Mur Vivant</span>
+                </a>
+                <a href="?combat=2" class="simulation">
+                    <div class="card-img"></div>
+                    <span>La Meute Enragée</span>
+                </a>
+                <a href="?combat=3" class="simulation">
+                    <div class="card-img"></div>
+                    <span>Kong vs Humanité</span>
+                </a>
+                <a href="?combat=4" class="simulation">
+                    <div class="card-img"></div>
+                    <span>Le Grand Chelem</span>
+                </a>
+                <a href="?combat=5" class="simulation">
+                    <div class="card-img"></div>
+                    <span>La Terreur à Plumes</span>
+                </a>
+                <a href="?combat=6" class="simulation">
+                    <div class="card-img"></div>
+                    <span>Les Poings d'Acier</span>
+                </a>
+                <a href="?combat=7" class="simulation">
+                    <div class="card-img"></div>
+                    <span>I'm vengeance</span>
+                </a>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<div id="multiplayerView" style="display: none;">
+    <div class="lobby-card">
+        <div class="lobby-header">
+            <h2>DUO EN LIGNE</h2>
+            <p>Affrontez une autre armée en temps réel</p>
+        </div>
+
+        <div id="lobbySetup" class="lobby-controls">
+            <button class="btn-lobby main-action" onclick="requestCreateRoom()">
+                <span>Créer une arène</span>
+            </button>
+
+            <div class="separator"><span>ou</span></div>
+
+            <div class="join-box">
+                <input type="text" id="roomInput" placeholder="Code de l'arène...">
+                <button class="btn-lobby second-action" onclick="requestJoinRoom()">Rejoindre</button>
+            </div>
+        </div>
+
+        <div id="lobbyWaiting" class="lobby-waiting hidden">
+            <div class="status-box">
+                <span class="pulse-icon"></span>
+                <p id="roomDisplay">En attente de connexion...</p>
+            </div>
+            <button id="readyBtn" class="btn-ready" onclick="sendReady()">Marquer comme Prêt</button>
+        </div>
+
+        <a href="index.html" class="btn-back">←</a>
+    </div>
+</div>
+
+<div id="simuView" class="sim-page" style="display:none;">
+    <div class="ui" id="ui">
+        <button onclick="window.location.href='index.html'" class="btn-back">←</button>
+        <div class="stats sandbox-stats"> A: <span id="countA">0</span> | B: <span id="countB">0</span></div>
+
+        <div id="sandboxUI" class="hidden">
+            <div class="sandbox-top-bar">
+                <div class="team-switch">
+                    <button class="team-picker active" data-team="A">
+                        ÉQUIPE A
+                    </button>
+                    <button class="team-picker" data-team="B">
+                        ÉQUIPE B
+                    </button>
+                </div>
+            </div>
+            <div id="sandboxUnits" class="sandbox-units"></div>
+        </div>
+
+        <div id="draftUI" class="hidden">
+            <div class="sandbox-top-bar draft-header">
+                <div class="team-switch">
+                    <div class="team-picker active" style="pointer-events: none; padding: 10px 20px;">
+                        BUDGET: <span id="currentBudget">2000</span> ¢
+                    </div>
+                </div>
+                <button id="btnDraftReady" class="btn-ready" style="padding: 10px 20px; font-size: 0.9rem;" onclick="sendDraftReady()">PRÊT AU COMBAT</button>
+            </div>
+            <div id="draftUnits" class="sandbox-units"></div>
+        </div>
+
+        <div id="multiplayerScore" class="stats hidden" style="top: 2rem; background: var(--main); color: white;">
+            MANCHE <span id="currentRoundDisplay">1</span> | SCORE : <span id="scoreMe">0</span> - <span id="scoreEnemy">0</span>
+        </div>
+
+        <div class="controls-bottom-left">
+            <div class="control-group-mini">
+                <label>Vitesse :</label>
+                <button id="cycleSpeed" class="btn-cycle" onclick="cycleSpeed()">x1</button>
+            </div>
+            <div class="control-group-mini">
+                <label>Zoom :</label>
+                <button id="cycleZoom" class="btn-cycle" onclick="cycleZoom()">x1</button>
+            </div>
+        </div>
+        <div class="main-actions">
+            <button id="playPause" onclick="togglePlay()">LANCER</button>
+            <button onclick="resetSimulation()">RESET</button>
+        </div>
+
+        <button class="btn-info" onclick="toggleInfoModal()">i</button>
+
+        <div id="infoModal" class="hidden-modal" onclick="toggleInfoModal(event)">
+            <div class="info-content" onclick="event.stopPropagation()">
+                <button class="btn-close-info" onclick="toggleInfoModal(event)">×</button>
+                <div class="info-header">
+                    <span class="info-badge">DATABASE</span>
+                    <h2 id="infoTitle">Informations</h2>
+                    <p class="info-subtitle">Tactical Intelligence Report</p>
+                </div>
+                <div id="infoBody"></div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <div id="gameArea">
+        <div id="gameCanvas"></div>
+        <div id="arenaDivider" class="hidden"></div>
+        <div id="winModal" class="hidden">
+            <div class="win-content">
+                <h1 id="winTitle">Duo en ligne</h1>
+
+                <div class="win-stats">
+                    <span id="winSurvivors"></span>
+                    <span id="winTime"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+
+
+<div id="bootScreen">
+
+    <div class="bootContent">
+
+        <div class="bootTop">
+
+            <h1 class="bootTitle">
+                ENOUGH<br>
+                <span>HUMANS</span>
+            </h1>
+
+            <div class="bootSprite">
+                <img src="" class="bootSpriteImg yoyo" alt="" >
+            </div>
+
+        </div>
+
+        <div class="bootBar">
+            <div class="bootBarFill"></div>
+        </div>
+
+        <div class="bootPercent">
+            0%
+        </div>
+
+    </div>
+
+</div>
+
+
+<script src="combats.js"></script>
+<script src="app.js"></script>
+<script src="carouselHomeMade.js"></script>
+</body>
+</html>
